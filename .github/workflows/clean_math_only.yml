@@ -1,0 +1,42 @@
+name: Keep Math Content Only
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/clean_math_only.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  clean-math:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Remove Non-Math Folders and Update README
+        run: |
+          BR="${GITHUB_REF_NAME}"
+          git rm -rf --ignore-unmatch novels datasets
+          rm -rf novels datasets
+          cat > README.md << 'MD'
+          # 笔记 · Collatz / Syracuse 数学研究与可视化
+
+          本仓库存放 Collatz / Syracuse 算术动力学的计算笔记与可视化讲解页面：
+
+          | 文件 | 内容 |
+          |---|---|
+          | `syracuse-open-loop.html` | Collatz / Syracuse 计算笔记 v0.1 的可视化讲解（中英双语，英文为作者原文） |
+          | `syracuse-v02.html` | 证明尝试 v0.2 的可视化讲解及与 v0.1 的对照（中英双语，英文由 Claude 翻译） |
+
+          HTML 页面右上角可切换中文 / English；在链接末尾加 `#en` 可直接打开英文版。
+          MD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Keep only Collatz/Syracuse math content after separating novel and datasets" || true
+          git push origin "HEAD:${BR}"
